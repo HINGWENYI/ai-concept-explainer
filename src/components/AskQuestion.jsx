@@ -145,6 +145,7 @@ function AskQuestion({
   question,
   setQuestion,
   answer,
+  answerSource,
   isLoading,
   copied,
   onSubmit,
@@ -186,7 +187,9 @@ function AskQuestion({
       {answer && (
         <div className="answer-panel" role="status" aria-live="polite">
           <div className="answer-head">
-            <span className="answer-label">Example response</span>
+            <span className="answer-label">
+              {answerSource === 'mock' ? 'Example response' : 'AI response'}
+            </span>
             <button
               type="button"
               className="btn btn-secondary copy-btn"

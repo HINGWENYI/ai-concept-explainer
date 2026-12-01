@@ -16,15 +16,14 @@ function scrollToAsk() {
 function App() {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState(null)
+  const [answerSource, setAnswerSource] = useState('live')
   const [isLoading, setIsLoading] = useState(false)
   const [copied, setCopied] = useState(false)
   const timerRef = useRef(null)
-  const loadingRef = useRef(null)
 
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
-      if (loadingRef.current) clearTimeout(loadingRef.current)
     }
   }, [])
 
@@ -38,7 +37,7 @@ function App() {
     })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const trimmed = question.trim()
     if (!trimmed || isLoading) return
@@ -47,11 +46,26 @@ function App() {
     setIsLoading(true)
     setAnswer(null)
 
-    if (loadingRef.current) clearTimeout(loadingRef.current)
-    loadingRef.current = window.setTimeout(() => {
+    try {
+      const response = await fetch('/api/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: trimmed }),
+      })
+
+      if (!response.ok) throw new Error('Live request failed')
+
+      const data = await response.json()
+      if (!data.answer) throw new Error('Empty answer')
+
+      setAnswer(data.answer)
+      setAnswerSource('live')
+    } catch {
       setAnswer(findAnswer(trimmed))
+      setAnswerSource('mock')
+    } finally {
       setIsLoading(false)
-    }, 800)
+    }
   }
 
   async function handleCopy() {
@@ -82,6 +96,7 @@ function App() {
           question={question}
           setQuestion={setQuestion}
           answer={answer}
+          answerSource={answerSource}
           isLoading={isLoading}
           copied={copied}
           onSubmit={handleSubmit}
