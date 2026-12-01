@@ -117,4 +117,4 @@ If build fails, preview fails, or Vercel deploy fails after 2 retry attempts, st
 
 ## Status
 
-Not started
+Local prep Done (Footnotes, styles, vercel.json, git init + commit). Remote push/Vercel deploy pending credentials.

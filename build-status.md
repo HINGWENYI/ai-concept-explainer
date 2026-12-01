@@ -6,8 +6,8 @@
 - Build shape: Content-led site
 - Shape confirmation: Confirmed
 - Current KDBM Lite stage: Build
-- Current phase: Build complete — awaiting learner review
-- Current work card: `work-cards/05-review-and-fix.md` (done); next action is learner localhost test
+- Current phase: Work Card 06 — local deploy prep done, awaiting credentialed push/deploy
+- Current work card: `work-cards/06-github-vercel-proof.md`
 
 ## Completed work cards
 
@@ -25,12 +25,16 @@
 
 ## In progress
 
-- [ ] Learner localhost review of full page (cards 01–05)
-- [ ] 06 GitHub + Vercel proof (deploy + live URL)
+- [x] Learner local dev + full-page test (dev server + preview verified)
+- [x] Card 06 local: Footnotes per spec, global styles, `vercel.json`, README, git repo initialized + initial commit
+- [ ] Card 06 remote: push to GitHub (needs GitHub auth — not available here)
+- [ ] Card 06 remote: connect Vercel + verify live URL (needs Vercel auth — not available here)
 
 ## Blockers
 
-- npm official registry (`registry.npmjs.org`) is unreachable from this machine (ECONNRESET on HTTP; TCP 443 opens). Worked around by installing with `--registry=https://registry.npmmirror.com`. Also `node`/`npm` were not on the shell PATH; used `C:\Program Files\nodejs\` explicitly.
+- npm official registry unreachable (ECONNRESET); used `--registry=https://registry.npmmirror.com`. `node`/`npm` run via `C:\Program Files\nodejs\`.
+- No GitHub CLI (`gh`), no Vercel CLI, and no `GH_TOKEN`/`VERCEL_TOKEN` in this environment. GitHub push and Vercel live deploy cannot be executed by the agent; these are manual learner steps (per card 06).
+- Footnotes "View source on GitHub" link uses placeholder `https://github.com`; replace with the real repo URL after the repo is created.
 
 ## Decisions made
 
