@@ -1,4 +1,4 @@
-const GITHUB_URL = 'https://github.com'
+const GITHUB_URL = 'https://github.com/HINGWENYI/ai-concept-explainer'
 
 function Footnotes() {
   return (
