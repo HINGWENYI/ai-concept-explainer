@@ -1,64 +1,69 @@
-# AI Concept Explainer
+# Science Ninja Team Gatchaman — OVA & Film Series Website
 
-A single-page web app where anyone can ask a science, coding, or math question
-and get a clear, calm explanation. Built with Vite + React + plain CSS, with a
-serverless function that calls the DeepSeek API.
+The official promotional and reference website for the *Science Ninja Team
+Gatchaman* OVA and film series. Built with Vite + React + plain CSS.
 
-Answers come from a live AI model when the API is reachable. If the model is
-not configured or unavailable, the app falls back to pre-written example
-answers, which are clearly labelled "Example response".
+The site is a static, multi-page SPA: a lightweight hash router
+(`#/page#section`) switches between seven sections. All world, character,
+episode, and palette content is drawn from the Master Series Bible (Volume I)
+and Character Sheets (Volume II), Edition 4.0, and the Color Palette Codex.
 
-## Stack
+## Sections
 
-- Vite + React 18 + plain CSS (no Tailwind, no TypeScript)
-- `api/explain.js` — Vercel Function that proxies DeepSeek (`deepseek-chat`)
-- The API key stays server-side only, in a Vercel environment variable
+- `#/home` — logo, Five Wings key visual, teaser, synopsis, news, release and broadcast info, streaming and social links
+- `#/about` — titles, genre and audience, synopsis, setting, themes, production history, OVA and film count
+- `#/world` — story arcs, world-building, locations, factions, technology, events, timeline
+- `#/characters` — nineteen dossiers by team, full daylight/Demon Form palettes, Neon Eye Codex
+- `#/episodes` — OVA and movie guide with synopses, act breakdowns, and streaming links
+- `#/merchandise` — artbooks, worldbuilding art guide, productions dossiers, card series, posters
+- `#/info` — FAQ, contact, socials, newsletter, language, accessibility, privacy, terms, copyright
 
 ## Commands
 
 ```bash
-npm install     # install dependencies
-npm run dev     # full-stack local dev via `vercel dev` (runs /api functions)
-npm run dev:vite # Vite only (no /api; answers fall back to mock data)
-npm run build   # production build to dist/
-npm run preview # preview the built static site locally
+npm install      # install dependencies
+npm run dev      # local dev server (Vite)
+npm run build    # production build to dist/
+npm run preview  # preview the built site locally
 ```
 
-Because the frontend calls `/api/explain`, use `npm run dev` (`vercel dev`) for
-end-to-end local testing. `npm run dev:vite` serves the UI but the API route is
-absent, so every answer uses the mock fallback.
-
-## Environment variable
-
-| Name | Where | Description |
-|---|---|---|
-| `DEEPSEEK_API_KEY` | Vercel (Production + Preview) | DeepSeek API key. Never commit it. |
-
-For local `vercel dev`, pull it with `vercel env pull .env.local` (the file is
-gitignored).
+On Windows PowerShell with script execution disabled, run npm through
+`cmd /c "npm run build"`.
 
 ## Structure
 
 ```
-api/
-└── explain.js            # Serverless proxy to DeepSeek (key stays server-side)
+public/gatchaman.svg       # favicon
 src/
-├── main.jsx              # React entry
-├── App.jsx               # Page composition + state + API call
+├── main.jsx               # React entry
+├── App.jsx                # Routing, scroll, title, preferences
+├── router.js              # Hash route parsing and link helpers
 ├── components/
-│   ├── Hero.jsx
-│   ├── HowItWorks.jsx
-│   ├── ExampleQuestions.jsx
-│   ├── AskQuestion.jsx
-│   └── Footnotes.jsx
-├── data/
-│   └── examples.js       # Offline mock questions + answers
-└── styles/
-    └── main.css          # All styles (mobile-first)
+│   ├── SiteChrome.jsx     # Header, footer, language, accessibility toggles
+│   ├── Logo.jsx           # Five-glyph logo
+│   ├── KeyVisual.jsx      # Inline SVG key visual
+│   ├── TrailerPlayer.jsx  # Teaser player and summary
+│   └── ui.jsx             # Shared primitives
+├── pages/                 # One component per section
+├── data/                  # Canon content modules
+└── styles/main.css        # Design system (daylight vs. sealed-machine palettes)
 ```
+
+## Accessibility
+
+Reduce-motion and high-contrast toggles in the header persist to
+`localStorage`; keyboard focus is always visible; reduced-motion settings are
+honored in scroll and animation behaviour. See the Info page for the full
+statement.
 
 ## Deploy
 
-Import the repo in Vercel (it auto-detects `vercel.json`), add the
-`DEEPSEEK_API_KEY` environment variable, and deploy. No other configuration is
-required.
+Import this repository in Vercel. `vercel.json` sets the Vite framework with
+`dist` as the output directory. Routing is hash-based, so no server rewrites are
+required. No environment variables or API keys are needed.
+
+## Placeholders
+
+Cast announcements, release dates, streaming partners, store links, and contact
+addresses are publicity placeholders (marked TBA) and must be confirmed by the
+distributor before a live launch.

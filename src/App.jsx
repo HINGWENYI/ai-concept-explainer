@@ -1,110 +1,107 @@
-import { useEffect, useRef, useState } from 'react'
-import Hero from './components/Hero.jsx'
-import HowItWorks from './components/HowItWorks.jsx'
-import ExampleQuestions from './components/ExampleQuestions.jsx'
-import AskQuestion from './components/AskQuestion.jsx'
-import Footnotes from './components/Footnotes.jsx'
-import { findAnswer } from './data/examples.js'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { site } from './data/site.js'
+import { parseRoute } from './router.js'
+import { SiteHeader, SiteFooter } from './components/SiteChrome.jsx'
+import HomePage from './pages/HomePage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
+import WorldPage from './pages/WorldPage.jsx'
+import CharactersPage from './pages/CharactersPage.jsx'
+import EpisodesPage from './pages/EpisodesPage.jsx'
+import MerchandisePage from './pages/MerchandisePage.jsx'
+import InfoPage from './pages/InfoPage.jsx'
 
-function scrollToAsk() {
-  const target = document.getElementById('ask')
-  if (!target) return
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' })
+const pages = {
+  home: HomePage,
+  about: AboutPage,
+  world: WorldPage,
+  characters: CharactersPage,
+  episodes: EpisodesPage,
+  merchandise: MerchandisePage,
+  info: InfoPage,
+}
+
+const pageTitles = {
+  home: 'Science Ninja Team Gatchaman — OVA & Film Series',
+  about: `About the Anime · ${site.shortTitle}`,
+  world: `Story & World · ${site.shortTitle}`,
+  characters: `Characters · ${site.shortTitle}`,
+  episodes: `OVA & Movie Guide · ${site.shortTitle}`,
+  merchandise: `Merchandise & Publications · ${site.shortTitle}`,
+  info: `Information & Utilities · ${site.shortTitle}`,
+}
+
+function readRoute() {
+  return parseRoute(window.location.hash)
+}
+
+function targetId(route) {
+  return route.section || route.param
+}
+
+function prefersReducedMotion() {
+  return (
+    document.documentElement.dataset.motion === 'reduced' ||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function scrollToId(id, smooth) {
+  if (!id) return
+  document.getElementById(id)?.scrollIntoView({
+    behavior: smooth ? 'smooth' : 'auto',
+    block: 'start',
+  })
 }
 
 function App() {
-  const [question, setQuestion] = useState('')
-  const [answer, setAnswer] = useState(null)
-  const [answerSource, setAnswerSource] = useState('live')
-  const [isLoading, setIsLoading] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const timerRef = useRef(null)
+  const [route, setRoute] = useState(readRoute)
+  const previousPage = useRef(route.page)
+  const isInitial = useRef(true)
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
+    function onHashChange() {
+      setRoute(readRoute())
     }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  function handleSelectExample(text) {
-    setQuestion(text)
-    setAnswer(null)
-    setCopied(false)
-    scrollToAsk()
-    requestAnimationFrame(() => {
-      document.getElementById('question-input')?.focus({ preventScroll: true })
-    })
-  }
+  useLayoutEffect(() => {
+    document.title = pageTitles[route.page] || pageTitles.home
+    const pageChanged = previousPage.current !== route.page
+    const id = targetId(route)
 
-  async function handleSubmit(event) {
-    event.preventDefault()
-    const trimmed = question.trim()
-    if (!trimmed || isLoading) return
-
-    setCopied(false)
-    setIsLoading(true)
-    setAnswer(null)
-
-    try {
-      const response = await fetch('/api/explain', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: trimmed }),
-      })
-
-      if (!response.ok) throw new Error('Live request failed')
-
-      const data = await response.json()
-      if (!data.answer) throw new Error('Empty answer')
-
-      setAnswer(data.answer)
-      setAnswerSource('live')
-    } catch {
-      setAnswer(findAnswer(trimmed))
-      setAnswerSource('mock')
-    } finally {
-      setIsLoading(false)
+    if (pageChanged) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
     }
-  }
 
-  async function handleCopy() {
-    if (!answer) return
-    try {
-      await navigator.clipboard.writeText(answer)
-      setCopied(true)
-      if (timerRef.current) clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
+    if (id) {
+      const smooth = !isInitial.current && !prefersReducedMotion() && !pageChanged
+      window.requestAnimationFrame(() => scrollToId(id, smooth))
     }
-  }
 
-  function handleClear() {
-    setQuestion('')
-    setAnswer(null)
-    setCopied(false)
-  }
+    isInitial.current = false
+    previousPage.current = route.page
+  }, [route])
+
+  useEffect(() => {
+    const motion = window.localStorage.getItem('gatchaman-motion')
+    const contrast = window.localStorage.getItem('gatchaman-contrast')
+    const lang = window.localStorage.getItem('gatchaman-lang')
+    if (motion === 'reduced') document.documentElement.dataset.motion = 'reduced'
+    if (contrast === 'high') document.documentElement.dataset.contrast = 'high'
+    if (lang) document.documentElement.lang = lang
+  }, [])
+
+  const Page = pages[route.page] || HomePage
 
   return (
     <>
-      <main id="top">
-        <Hero />
-        <HowItWorks />
-        <ExampleQuestions onSelectExample={handleSelectExample} />
-        <AskQuestion
-          question={question}
-          setQuestion={setQuestion}
-          answer={answer}
-          answerSource={answerSource}
-          isLoading={isLoading}
-          copied={copied}
-          onSubmit={handleSubmit}
-          onCopy={handleCopy}
-          onClear={handleClear}
-        />
+      <SiteHeader current={route.page} />
+      <main id="main-content" tabIndex={-1}>
+        <Page key={route.page} />
       </main>
-      <Footnotes />
+      <SiteFooter />
     </>
   )
 }
